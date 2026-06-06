@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>RedBook Flash — Español</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Sora:wght@400;700;800&display=swap');
+
+:root {
+  --bg:#0b0c0f; --panel:#13151b; --border:#1c1f28;
+  --know:#22c55e; --nope:#ef4444; --gold:#f5c518;
+  --text:#eceef5; --muted:#464c5e;
+  --ped:#38bdf8; --go:#c084fc; --cir:#4ade80; --cm:#f87171; --sus:#fb923c;
+  /* Escalas fluidas — se ajustan entre móvil (320px) e iPad (1024px) */
+  --fs-base: clamp(1rem, 1.6vw, 1.35rem);
+  --fs-sm:   clamp(.75rem, 1.2vw, 1rem);
+  --fs-xs:   clamp(.65rem, 1vw,  .88rem);
+  --fs-title:clamp(1.3rem, 2.4vw, 2rem);
+  --gap:     clamp(8px, 1.2vw, 16px);
+  --pad-card:clamp(20px, 3vw, 44px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:'Sora',sans-serif;user-select:none;font-size:var(--fs-base);}
+body{display:flex;flex-direction:column;}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(10px,1.5vw,18px) clamp(14px,2.5vw,32px);
+  border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.logo{font-size:clamp(1rem,1.8vw,1.5rem);font-weight:800;letter-spacing:-.3px;}
+.logo em{color:var(--gold);font-style:normal;}
+.hint-label{font-size:var(--fs-xs);color:var(--muted);letter-spacing:.5px;}
+
+/* ── FILTROS ── */
+.pills{
+  display:flex;gap:clamp(5px,1vw,12px);
+  padding:clamp(6px,1vw,12px) clamp(14px,2.5vw,32px);
+  overflow-x:auto;flex-shrink:0;
+  border-bottom:1px solid var(--border);scrollbar-width:none;
+}
+.pills::-webkit-scrollbar{display:none;}
+.pill{
+  border:1.5px solid;border-radius:20px;
+  padding:clamp(4px,.6vw,8px) clamp(12px,1.8vw,22px);
+  font-size:var(--fs-xs);font-weight:700;font-family:inherit;cursor:pointer;
+  white-space:nowrap;opacity:.35;transition:opacity .15s,background .15s;background:transparent;
+}
+.pill.on{opacity:1;}
+.p-all{border-color:var(--gold);color:var(--gold);}  .p-all.on{background:var(--gold);color:#000;}
+.p-ped{border-color:var(--ped);color:var(--ped);}    .p-ped.on{background:var(--ped);color:#000;}
+.p-go {border-color:var(--go);color:var(--go);}      .p-go.on {background:var(--go);color:#fff;}
+.p-cir{border-color:var(--cir);color:var(--cir);}    .p-cir.on{background:var(--cir);color:#000;}
+.p-cm {border-color:var(--cm);color:var(--cm);}      .p-cm.on {background:var(--cm);color:#fff;}
+.p-sus{border-color:var(--sus);color:var(--sus);}    .p-sus.on{background:var(--sus);color:#000;}
+
+/* ── BARRA DE PROGRESO ── */
+.prog-wrap{padding:clamp(4px,.8vw,10px) clamp(14px,2.5vw,32px) clamp(2px,.4vw,6px);flex-shrink:0;}
+.prog-bar{height:3px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--know),var(--gold));border-radius:99px;transition:width .4s;}
+.prog-nums{display:flex;justify-content:space-between;font-size:var(--fs-xs);color:var(--muted);margin-top:4px;}
+.prog-nums .gn{color:var(--know);font-weight:700;}
+.prog-nums .rd{color:var(--nope);font-weight:700;}
+
+/* ── ARENA ── */
+.arena{
+  flex:1;position:relative;display:flex;align-items:stretch;
+  justify-content:center;overflow:hidden;
+  padding:clamp(8px,1.5vw,20px) clamp(14px,2.5vw,32px);
+}
+
+.sw-label{
+  position:absolute;top:clamp(16px,3vw,36px);
+  font-size:clamp(1.1rem,2vw,1.8rem);font-weight:800;
+  padding:6px 18px;border-radius:8px;border:2.5px solid;
+  opacity:0;pointer-events:none;z-index:20;letter-spacing:1px;transition:opacity .04s;
+}
+.sw-know{right:clamp(16px,3vw,36px);color:var(--know);border-color:var(--know);transform:rotate(8deg);}
+.sw-nope{left:clamp(16px,3vw,36px);color:var(--nope);border-color:var(--nope);transform:rotate(-8deg);}
+
+/* ── STACK — ocupa TODO el ancho disponible ── */
+.stack{position:relative;width:100%;height:100%;}
+
+/* ── CARD ── */
+.card{
+  position:absolute;inset:0;
+  background:var(--panel);border-radius:clamp(16px,2.5vw,28px);
+  border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:var(--pad-card);cursor:grab;
+  box-shadow:0 16px 60px rgba(0,0,0,.6);
+  will-change:transform;transform-origin:center bottom;
+  overflow-y:auto;scrollbar-width:none;
+  gap:0;
+}
+.card::-webkit-scrollbar{display:none;}
+.card:active{cursor:grabbing;}
+.card.bg1{transform:scale(0.96) translateY(10px);z-index:1;opacity:.55;pointer-events:none;}
+.card.bg2{transform:scale(0.92) translateY(20px);z-index:0;opacity:.25;pointer-events:none;}
+
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;
+  height:clamp(4px,.6vw,7px);border-radius:inherit;border-radius:clamp(16px,2.5vw,28px) clamp(16px,2.5vw,28px) 0 0;
+}
+.cat-ped::before{background:var(--ped);}
+.cat-go::before {background:var(--go);}
+.cat-cir::before{background:var(--cir);}
+.cat-cm::before {background:var(--cm);}
+.cat-sus::before{background:var(--sus);}
+
+.badge{
+  font-size:var(--fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  padding:clamp(3px,.5vw,6px) clamp(10px,1.5vw,18px);border-radius:6px;
+  margin-bottom:clamp(10px,1.5vw,20px);flex-shrink:0;margin-top:6px;
+}
+.cat-ped .badge{background:var(--ped);color:#000;}
+.cat-go  .badge{background:var(--go);color:#fff;}
+.cat-cir .badge{background:var(--cir);color:#000;}
+.cat-cm  .badge{background:var(--cm);color:#fff;}
+.cat-sus .badge{background:var(--sus);color:#000;}
+
+.card-title{
+  font-size:var(--fs-title);font-weight:800;text-align:center;
+  line-height:1.15;margin-bottom:clamp(14px,2vw,28px);
+  letter-spacing:-.3px;flex-shrink:0;
+}
+
+/* ── CHIPS — flex-grow para llenar el espacio ── */
+.chips{
+  display:flex;flex-wrap:wrap;gap:var(--gap);
+  justify-content:center;align-content:center;
+  width:100%;flex:1;
+}
+
+.chip{
+  font-family:'JetBrains Mono',monospace;
+  font-weight:500;
+  padding:clamp(7px,1.1vw,14px) clamp(12px,1.8vw,22px);
+  border-radius:clamp(8px,1vw,12px);border:1px solid;
+  line-height:1.3;text-align:center;transition:transform .1s;
+  font-size:clamp(.78rem,1.3vw,1.05rem);
+}
+.chip[data-tier="1"]{
+  font-size:clamp(.9rem,1.55vw,1.25rem);font-weight:700;
+  padding:clamp(9px,1.3vw,17px) clamp(16px,2.2vw,28px);
+  border-radius:clamp(10px,1.2vw,14px);
+}
+.chip[data-tier="2"]{font-size:clamp(.76rem,1.25vw,1rem);}
+.chip[data-tier="3"]{font-size:clamp(.68rem,1.1vw,.9rem);opacity:.75;}
+
+.cat-ped .chip[data-tier="1"]{background:rgba(56,189,248,.15);border-color:rgba(56,189,248,.5);color:var(--ped);}
+.cat-ped .chip[data-tier="2"]{background:rgba(56,189,248,.07);border-color:rgba(56,189,248,.25);color:#a8d8f0;}
+.cat-ped .chip[data-tier="3"]{background:rgba(56,189,248,.04);border-color:rgba(56,189,248,.12);color:#7ab8d0;}
+.cat-go  .chip[data-tier="1"]{background:rgba(192,132,252,.15);border-color:rgba(192,132,252,.5);color:var(--go);}
+.cat-go  .chip[data-tier="2"]{background:rgba(192,132,252,.07);border-color:rgba(192,132,252,.25);color:#d4a8f8;}
+.cat-go  .chip[data-tier="3"]{background:rgba(192,132,252,.04);border-color:rgba(192,132,252,.12);color:#b088d8;}
+.cat-cir .chip[data-tier="1"]{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.5);color:var(--cir);}
+.cat-cir .chip[data-tier="2"]{background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.25);color:#a0e8b8;}
+.cat-cir .chip[data-tier="3"]{background:rgba(74,222,128,.04);border-color:rgba(74,222,128,.12);color:#80c898;}
+.cat-cm  .chip[data-tier="1"]{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5);color:var(--cm);}
+.cat-cm  .chip[data-tier="2"]{background:rgba(248,113,113,.07);border-color:rgba(248,113,113,.25);color:#f8a8a8;}
+.cat-cm  .chip[data-tier="3"]{background:rgba(248,113,113,.04);border-color:rgba(248,113,113,.12);color:#d88888;}
+.cat-sus .chip[data-tier="1"]{background:rgba(251,146,60,.15);border-color:rgba(251,146,60,.5);color:var(--sus);}
+.cat-sus .chip[data-tier="2"]{background:rgba(251,146,60,.07);border-color:rgba(251,146,60,.25);color:#fbc090;}
+.cat-sus .chip[data-tier="3"]{background:rgba(251,146,60,.04);border-color:rgba(251,146,60,.12);color:#d8a070;}
+
+/* ── GLOSARIO ── */
+.abbr-box{
+  width:100%;margin-top:clamp(10px,1.5vw,20px);
+  border-radius:clamp(8px,1vw,12px);overflow:hidden;
+  border:1px solid var(--border);flex-shrink:0;
+}
+.abbr-header{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:clamp(7px,1vw,13px) clamp(10px,1.5vw,18px);
+  font-size:var(--fs-xs);font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;background:rgba(255,255,255,.04);
+  border:none;font-family:inherit;color:var(--muted);
+}
+.abbr-header:hover{color:var(--text);}
+.abbr-chevron{font-size:.85rem;transition:transform .2s;}
+.abbr-header.open .abbr-chevron{transform:rotate(180deg);}
+.abbr-list{display:none;padding:clamp(4px,.6vw,8px) 0;}
+.abbr-list.open{display:block;}
+.abbr-row{
+  display:grid;grid-template-columns:auto 1fr;
+  gap:clamp(4px,.6vw,8px) clamp(8px,1.2vw,14px);
+  padding:clamp(5px,.7vw,10px) clamp(10px,1.5vw,18px);
+  font-size:var(--fs-xs);line-height:1.4;
+}
+.abbr-row:nth-child(even){background:rgba(255,255,255,.025);}
+.abbr-key{font-family:'JetBrains Mono',monospace;font-weight:700;white-space:nowrap;}
+.abbr-val{color:#9aa0b8;}
+.cat-ped .abbr-key{color:var(--ped);}
+.cat-go  .abbr-key{color:var(--go);}
+.cat-cir .abbr-key{color:var(--cir);}
+.cat-cm  .abbr-key{color:var(--cm);}
+.cat-sus .abbr-key{color:var(--sus);}
+
+/* ── BOTONES ── */
+.btns{
+  display:flex;justify-content:center;align-items:center;
+  gap:clamp(16px,3vw,40px);
+  padding:clamp(10px,1.5vw,18px) 0 clamp(10px,1.5vw,18px);
+  flex-shrink:0;
+}
+.btn{border:none;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:transform .1s,box-shadow .15s;
+  font-size:clamp(1.5rem,2.5vw,2.2rem);}
+.btn:active{transform:scale(.9);}
+.btn-nope{
+  width:clamp(62px,8vw,90px);height:clamp(62px,8vw,90px);
+  background:rgba(239,68,68,.12);color:var(--nope);box-shadow:0 0 0 2px rgba(239,68,68,.3);}
+.btn-know{
+  width:clamp(62px,8vw,90px);height:clamp(62px,8vw,90px);
+  background:rgba(34,197,94,.12);color:var(--know);box-shadow:0 0 0 2px rgba(34,197,94,.3);}
+.btn-undo{
+  width:clamp(44px,5.5vw,64px);height:clamp(44px,5.5vw,64px);
+  background:rgba(245,197,24,.08);color:var(--gold);
+  font-size:clamp(1.1rem,1.8vw,1.6rem);box-shadow:0 0 0 2px rgba(245,197,24,.2);}
+.btn-nope:hover{box-shadow:0 0 0 2px var(--nope);}
+.btn-know:hover{box-shadow:0 0 0 2px var(--know);}
+.btn-undo:hover{box-shadow:0 0 0 2px var(--gold);}
+
+.kb{font-size:var(--fs-xs);color:var(--muted);text-align:center;
+  padding-bottom:clamp(4px,.8vw,10px);flex-shrink:0;}
+
+/* ── PANTALLA DE FIN ── */
+#done{
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;gap:clamp(12px,2vw,24px);padding:clamp(20px,4vw,48px);text-align:center;
+}
+#done .emo{font-size:clamp(3rem,5vw,5rem);}
+#done h2{font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:800;}
+#done p{color:var(--muted);font-size:clamp(.85rem,1.4vw,1.1rem);}
+.score-row{display:flex;gap:clamp(14px,2.5vw,32px);margin:8px 0;}
+.sbox{background:var(--panel);border:1px solid var(--border);
+  border-radius:clamp(12px,1.8vw,20px);
+  padding:clamp(14px,2vw,26px) clamp(24px,4vw,48px);
+  display:flex;flex-direction:column;align-items:center;gap:4px;}
+.sbox .n{font-size:clamp(1.9rem,3.5vw,3rem);font-weight:800;}
+.sbox .l{font-size:var(--fs-xs);color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.sbox-k .n{color:var(--know);}
+.sbox-n .n{color:var(--nope);}
+.rbtn{font-family:inherit;font-weight:700;
+  font-size:clamp(.88rem,1.5vw,1.2rem);
+  border:none;border-radius:clamp(10px,1.5vw,16px);
+  padding:clamp(11px,1.5vw,18px) clamp(26px,4vw,48px);
+  cursor:pointer;margin-top:4px;}
+.rbtn-all{background:var(--gold);color:#000;}
+.rbtn-nope{background:transparent;color:var(--nope);border:1.5px solid var(--nope);
+  font-family:inherit;font-size:clamp(.8rem,1.3vw,1.05rem);
+  border-radius:clamp(10px,1.5vw,16px);
+  padding:clamp(9px,1.2vw,15px) clamp(18px,3vw,36px);cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">📕 RedBook <em>Flash</em></div>
+  <div class="hint-label">← NO SÉ &nbsp;·&nbsp; SÉ →</div>
+</header>
+
+<div class="pills" id="pills">
+  <button class="pill p-all on" onclick="setFilter('all')">Todos</button>
+  <button class="pill p-ped"    onclick="setFilter('ped')">Pediatría</button>
+  <button class="pill p-go"     onclick="setFilter('go')">G&amp;O</button>
+  <button class="pill p-cir"    onclick="setFilter('cir')">Cirugía</button>
+  <button class="pill p-cm"     onclick="setFilter('cm')">Med. Interna</button>
+  <button class="pill p-sus"    onclick="setFilter('sus')">Salud Púb.</button>
+</div>
+
+<div class="prog-wrap">
+  <div class="prog-bar"><div class="prog-fill" id="pf" style="width:0%"></div></div>
+  <div class="prog-nums">
+    <span><span class="gn" id="ck">0</span> sé</span>
+    <span id="cr">— restantes</span>
+    <span><span class="rd" id="cn">0</span> repasar</span>
+  </div>
+</div>
+
+<div class="arena" id="arena">
+  <div class="sw-label sw-know" id="slk">SÉ ✓</div>
+  <div class="sw-label sw-nope" id="sln">REPASAR ✗</div>
+  <div class="stack" id="stack"></div>
+</div>
+
+<div id="done">
+  <div class="emo" id="demoij">🎉</div>
+  <h2 id="dtitle">¡Ronda completa!</h2>
+  <p id="dmsg"></p>
+  <div class="score-row">
+    <div class="sbox sbox-k"><div class="n" id="dk">0</div><div class="l">✓ Sé</div></div>
+    <div class="sbox sbox-n"><div class="n" id="dn">0</div><div class="l">✗ Repasar</div></div>
+  </div>
+  <button class="rbtn rbtn-all"  onclick="restart(false)">🔄 Repetir todo</button>
+  <button class="rbtn-nope"      onclick="restart(true)">📌 Solo los que debo repasar</button>
+</div>
+
+<div class="btns" id="btns">
+  <button class="btn btn-nope" onclick="swipe('nope')" title="No sé (←)">✗</button>
+  <button class="btn btn-undo" onclick="undo()"        title="Deshacer (Z)">↩</button>
+  <button class="btn btn-know" onclick="swipe('know')" title="Sé (→)">✓</button>
+</div>
+<div class="kb" id="kb">← No sé &nbsp;|&nbsp; → Sé &nbsp;|&nbsp; Z Deshacer</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// DICCIONARIO GLOBAL DE ABREVIATURAS
+// ─────────────────────────────────────────────────────────────
+const ABBREVS = {
+  "VDRL":      "Venereal Disease Research Laboratory — serología para sífilis",
+  "PCR":       "Reacción en Cadena de la Polimerasa / Proteína C Reactiva (según contexto)",
+  "IV":        "Intravenoso",
+  "IM":        "Intramuscular",
+  "IO":        "Intraóseo",
+  "SNC":       "Sistema Nervioso Central",
+  "SG10%":     "Suero Glucosado al 10%",
+  "SF":        "Suero Fisiológico (NaCl 0,9%)",
+  "RL":        "Ringer Lactato",
+  "DU":        "Dosis Única",
+  "IBP":       "Inhibidor de la Bomba de Protones",
+  "ATB":       "Antibiótico",
+  "QT":        "Quimioterapia",
+  "RT":        "Radioterapia",
+  "IOT":       "Intubación Orotraqueal",
+  "VM":        "Ventilación Mecánica",
+  "RX":        "Radiografía",
+  "TC":        "Tomografía Computarizada",
+  "RM":        "Resonancia Magnética",
+  "USG":       "Ultrasonografía",
+  "ECG":       "Electrocardiograma",
+  "GCS":       "Escala de Coma de Glasgow (Glasgow Coma Scale)",
+  "PA":        "Presión Arterial",
+  "PAM":       "Presión Arterial Media",
+  "PAS":       "Presión Arterial Sistólica",
+  "FC":        "Frecuencia Cardíaca / Fibrosis Quística (según contexto)",
+  "FR":        "Frecuencia Respiratoria",
+  "sat":       "Saturación de Oxígeno (SpO₂)",
+  "CI":        "Contraindicación",
+  "RN":        "Recién Nacido",
+  "IG":        "Edad Gestacional",
+  "hCG":       "Gonadotropina Coriónica Humana",
+  "TGO":       "Transaminasa Glutámico-Oxalacética (AST)",
+  "TGP":       "Transaminasa Glutámico-Pirúvica (ALT)",
+  "HbA1c":     "Hemoglobina Glucosilada A1c",
+  "DM":        "Diabetes Mellitus",
+  "DM2":       "Diabetes Mellitus tipo 2",
+  "HAS":       "Hipertensión Arterial Sistémica",
+  "IC":        "Insuficiencia Cardíaca",
+  "IAM":       "Infarto Agudo de Miocardio",
+  "ICP":       "Intervención Coronaria Percutánea",
+  "ACV":       "Accidente Cerebrovascular",
+  "TVP":       "Trombosis Venosa Profunda",
+  "TEP":       "Tromboembolismo Pulmonar",
+  "EPOC":      "Enfermedad Pulmonar Obstructiva Crónica",
+  "IRA":       "Insuficiencia Renal Aguda",
+  "ERC":       "Enfermedad Renal Crónica",
+  "LES":       "Lupus Eritematoso Sistémico",
+  "FAN":       "Factor Antinuclear (ANA)",
+  "MTX":       "Metotrexato",
+  "HCQ":       "Hidroxicloroquina",
+  "MMF":       "Micofenolato de Mofetilo",
+  "IECA":      "Inhibidor de la Enzima Convertidora de Angiotensina",
+  "BRA":       "Bloqueante del Receptor de Angiotensina",
+  "BCC":       "Bloqueante de Canales de Calcio",
+  "BB":        "Betabloqueante",
+  "LAMA":      "Anticolinérgico de Larga Acción (Long-Acting Muscarinic Antagonist)",
+  "LABA":      "Beta-2 Agonista de Larga Acción (Long-Acting Beta-Agonist)",
+  "SABA":      "Beta-2 Agonista de Corta Acción (Short-Acting Beta-Agonist)",
+  "ICS":       "Corticoide Inhalado (Inhaled Corticosteroid)",
+  "NOAC":      "Anticoagulante Oral Directo (Non-vitamin K Oral Anticoagulant)",
+  "tPA":       "Alteplasa — Activador del Plasminógeno Tisular (trombolítico)",
+  "MgSO4":     "Sulfato de Magnesio",
+  "TARV":      "Terapia Antirretroviral",
+  "ITRN":      "Inhibidor de la Transcriptasa Inversa Nucleosídico",
+  "AZT":       "Zidovudina",
+  "SMX-TMP":   "Sulfametoxazol-Trimetoprima (Bactrim)",
+  "DAA":       "Antivirales de Acción Directa (Direct-Acting Antivirals)",
+  "RVS":       "Respuesta Virológica Sostenida",
+  "DMARD":     "Fármaco Antirreumático Modificador de la Enfermedad",
+  "TNF":       "Factor de Necrosis Tumoral",
+  "MAT":       "Microaglutinación en Tubo (diagnóstico leptospirosis)",
+  "PQT":       "Poliquimioterapia (lepra)",
+  "PB":        "Paucibacilar (lepra ≤5 lesiones)",
+  "MB":        "Multibacilar (lepra >5 lesiones)",
+  "ENH":       "Eritema Nudoso Leproso (Reacción tipo 2 de la lepra)",
+  "INH":       "Isoniazida",
+  "PPD":       "Prueba Tuberculínica (Derivado Proteico Purificado)",
+  "TBMDR":     "Tuberculosis Multirresistente",
+  "NNT":       "Número Necesario a Tratar (Number Needed to Treat)",
+  "VPP":       "Valor Predictivo Positivo",
+  "VPN":       "Valor Predictivo Negativo",
+  "OR":        "Odds Ratio — razón de momios",
+  "RR":        "Riesgo Relativo",
+  "DALY":      "Años de Vida Ajustados por Discapacidad (Disability-Adjusted Life Year)",
+  "YLL":       "Años de Vida Perdidos por Muerte Prematura",
+  "YLD":       "Años Vividos con Discapacidad",
+  "TMM":       "Tasa de Mortalidad Materna",
+  "ESF":       "Estrategia de Salud de la Familia (APS en Brasil)",
+  "ACS":       "Agente Comunitario de Salud",
+  "CID":       "Clasificación Internacional de Enfermedades",
+  "GBS":       "Estreptococo del Grupo B (Group B Streptococcus)",
+  "PIG":       "Pequeño para la Edad Gestacional",
+  "VPP":       "Ventilación con Presión Positiva (reanimación neonatal)",
+  "PKU":       "Fenilcetonuria (Phenylketonuria)",
+  "HAC":       "Hiperplasia Adrenal Congénita",
+  "G6PD":      "Glucosa-6-Fosfato Deshidrogenasa",
+  "ATPU":      "Alimento Terapéutico Listo para Uso",
+  "LLA":       "Leucemia Linfoblástica Aguda",
+  "SRO":       "Sales de Rehidratación Oral",
+  "BD":        "Bilirrubina Directa",
+  "BI":        "Bilirrubina Indirecta",
+  "SNRC":      "Síndrome Nefrótico Resistente a Corticoides",
+  "GESF":      "Glomeruloesclerosis Segmentaria y Focal",
+  "IVIG":      "Inmunoglobulina Intravenosa",
+  "AAS":       "Ácido Acetilsalicílico (Aspirina)",
+  "HHV":       "Herpesvirus Humano (Human Herpesvirus)",
+  "VSR":       "Virus Sincicial Respiratorio",
+  "PCA":       "Persistencia del Conducto Arterioso",
+  "HELLP":     "Hemolysis Elevated Liver enzymes Low Platelets — hemólisis + enzimas hepáticas elevadas + plaquetopenia",
+  "PE":        "Preeclampsia",
+  "TOTG":      "Test Oral de Tolerancia a la Glucosa",
+  "DPP":       "Desprendimiento Prematuro de Placenta",
+  "ETS":       "Enfermedad de Transmisión Sexual (IST)",
+  "IST":       "Infección de Transmisión Sexual",
+  "HPV":       "Virus del Papiloma Humano (Human Papillomavirus)",
+  "NIC":       "Neoplasia Intraepitelial Cervical",
+  "LEEP":      "Loop Electrosurgical Excision Procedure — conización con asa diatérmica",
+  "BIRADS":    "Breast Imaging Reporting and Data System — sistema de clasificación de mamografía",
+  "BRCA":      "Breast Cancer Gene — gen de susceptibilidad al cáncer de mama",
+  "ER":        "Receptor de Estrógeno",
+  "HER2":      "Receptor 2 del Factor de Crecimiento Epidérmico Humano",
+  "DIU":       "Dispositivo Intrauterino",
+  "ACO":       "Anticonceptivo Oral Combinado",
+  "SOP":       "Síndrome de Ovario Poliquístico",
+  "ATLS":      "Advanced Trauma Life Support — soporte vital avanzado en trauma",
+  "TCE":       "Traumatismo Craneoencefálico",
+  "PTX":       "Neumotórax",
+  "EIC":       "Espacio Intercostal",
+  "HTIC":      "Hipertensión Intracraneal",
+  "PCO2":      "Presión Parcial de Dióxido de Carbono",
+  "SCQ":       "Superficie Corporal Quemada",
+  "HBPM":      "Heparina de Bajo Peso Molecular",
+  "CEA":       "Antígeno Carcinoembrionario",
+  "MMR":       "Reparación de Errores de Emparejamiento (Mismatch Repair)",
+  "FAP":       "Poliposis Adenomatosa Familiar",
+  "APC":       "Adenomatous Polyposis Coli — gen supresor de tumores",
+  "TIPS":      "Derivación Portosistémica Intrahepática Transyugular",
+  "HVDA":      "Hemorragia Varicosa Digestiva Alta",
+  "DRGE":      "Enfermedad por Reflujo Gastroesofágico",
+  "qSOFA":     "quick Sequential Organ Failure Assessment — escala rápida de disfunción orgánica",
+  "SOFA":      "Sequential Organ Failure Assessment",
+  "CD4":       "Linfocito T CD4+ — marcador inmunológico del VIH",
+  "CV":        "Carga Viral",
+  "PCP":       "Neumonía por Pneumocystis jirovecii",
+  "MAC":       "Complejo Mycobacterium avium",
+  "HBsAg":     "Antígeno de Superficie del Virus de la Hepatitis B",
+  "Anti-HBs":  "Anticuerpo contra el Antígeno de Superficie de la Hepatitis B (indica inmunidad)",
+  "Anti-CCP":  "Anticuerpo Anti-Péptido Citrulinado Cíclico",
+  "Anti-dsDNA":"Anticuerpo Anti-ADN de Doble Cadena",
+  "Anti-SM":   "Anticuerpo Anti-Smith",
+  "VEF1":      "Volumen Espiratorio Forzado en el 1er segundo (FEV₁)",
+  "CVF":       "Capacidad Vital Forzada (FVC)",
+  "FiO2":      "Fracción Inspirada de Oxígeno",
+  "PaFi":      "Relación PaO₂/FiO₂ — índice de oxigenación",
+  "PaO2":      "Presión Arterial de Oxígeno",
+  "CPAP":      "Presión Positiva Continua en la Vía Aérea (Continuous Positive Airway Pressure)",
+  "BiPAP":     "Presión Positiva Binivel (Bilevel Positive Airway Pressure)",
+  "EAP":       "Edema Agudo de Pulmón",
+  "BNP":       "Péptido Natriurético Cerebral (Brain Natriuretic Peptide)",
+  "FEr":       "Fracción de Eyección Reducida (<40%)",
+  "ARNI":      "Inhibidor de Neprilisina y Receptor de Angiotensina (sacubitril/valsartán)",
+  "SGLT-2":    "Inhibidor del Cotransportador Sodio-Glucosa tipo 2 (gliflozinas)",
+  "GLP-1":     "Péptido Similar al Glucagón tipo 1 (agonista del receptor)",
+  "DCV":       "Enfermedad Cardiovascular",
+  "FV":        "Fibrilación Ventricular",
+  "TVSP":      "Taquicardia Ventricular Sin Pulso",
+  "AESP":      "Actividad Eléctrica Sin Pulso",
+  "RCP":       "Resucitación Cardiopulmonar",
+  "IAMCSST":   "Infarto Agudo de Miocardio Con Supradesnivel del ST",
+  "FA":        "Fibrilación Auricular",
+  "FENa":      "Fracción Excretada de Sodio",
+  "NTA":       "Necrosis Tubular Aguda",
+  "AEIOU":     "Acidosis, Electrolitos, Intoxicación, Overload (sobrecarga), Uremia — indicaciones de diálisis urgente",
+  "BRD":       "Bloqueo de Rama Derecha",
+  "HBAE":      "Hemibloqueo Anterior Izquierdo (HBAI)",
+  "DBS":       "Estimulación Cerebral Profunda (Deep Brain Stimulation)",
+  "FRAX":      "Fracture Risk Assessment Tool — herramienta de estimación del riesgo de fractura a 10 años",
+  "NS1":       "Proteína No Estructural 1 del Dengue (detectable días 1-5)",
+  "IgM":       "Inmunoglobulina M",
+  "IgA":       "Inmunoglobulina A (secretora en calostro)",
+  "VIP":       "Vacuna Inactivada de Poliomielitis",
+  "DTP":       "Vacuna Difteria, Tétanos y Tos Ferina",
+  "BCG":       "Bacillus Calmette-Guérin — vacuna antituberculosa",
+  "RIPE":      "Rifampicina + Isoniazida + Pirazinamida + Etambutol (esquema tuberculosis)",
+  "2RIPE+4RI": "Esquema básico TB: 2 meses con RIPE + 4 meses con Rifampicina e Isoniazida",
+  "RPM":       "Rotura Prematura de Membranas",
+  "GnRH":      "Hormona Liberadora de Gonadotropinas",
+  "LH":        "Hormona Luteinizante",
+  "ASLO":      "Antiestreptolisina O",
+  "VPA":       "Ácido Valproico (Valproato)",
+  "CBZ":       "Carbamazepina",
+  "SOF":       "Sangre Oculta en Heces",
+  "Ht":        "Hematocrito",
+  "Hb":        "Hemoglobina",
+  "RDW":       "Amplitud de Distribución Eritrocitaria (Red Cell Distribution Width)",
+  "ELISA":     "Enzyme-Linked Immunosorbent Assay — ensayo inmunoenzimático",
+  "AINEs":     "Antiinflamatorios No Esteroideos",
+  "SnNout":    "Sensibilidad alta + resultado Negativo = Descarta el diagnóstico",
+  "SpPin":     "Especificidad alta + resultado Positivo = Confirma el diagnóstico",
+  "CAT":       "Comunicación de Accidente de Trabajo",
+  "NTEP":      "Nexo Técnico Epidemiológico Previdenciario (invierte la carga de la prueba laboral)",
+  "PCMSO":     "Programa de Control Médico de Salud Ocupacional",
+  "PPRA":      "Programa de Prevención de Riesgos Ambientales",
+  "CEREST":    "Centro de Referencia en Salud del Trabajador",
+  "SVO":       "Servicio de Verificación de Defunción",
+  "BERA":      "Respuesta Auditiva de Tronco Encefálico (Brainstem Evoked Response Audiometry)",
+  "HepB":      "Hepatitis B",
+  "HepA":      "Hepatitis A",
+  "HepC":      "Hepatitis C",
+  "HepD":      "Hepatitis D (Delta, solo en coinfectados con VHB)",
+  "HepE":      "Hepatitis E (alta mortalidad en gestantes)",
+  "VIH":       "Virus de la Inmunodeficiencia Humana",
+  "HTLV":      "Virus Linfotrópico de Células T Humanas",
+  "IML":       "Instituto Médico Legal",
+  "NV":        "Nacidos Vivos",
+  "DP":        "Desviación Estándar",
+};
+
+// ─────────────────────────────────────────────────────────────
+// TARJETAS — formato chips: [ [tier, "texto"], ... ]
+// tier 1 = esencial · 2 = importante · 3 = complementario
+// ─────────────────────────────────────────────────────────────
+const ALL = [
+
+// ══ PEDIATRÍA ══
+{cat:'ped', title:'Sífilis Congénita', chips:[
+  [1,'Pseudoparálisis de Parrot'],[1,'Tríada de Hutchinson'],
+  [2,'Pénfigo palmoplantar'],[2,'Tibia en sable'],[2,'Nariz en silla de montar'],
+  [2,'VDRL materno + RN'],[1,'Pen G cristalina IV 10 días'],
+  [3,'Frente olímpica'],[3,'Rágades'],[3,'Articulaciones de Clutton'],
+]},
+
+{cat:'ped', title:'Toxoplasmosis Congénita', chips:[
+  [1,'Tétrada de Sabin'],[1,'Calcificaciones DIFUSAS'],
+  [2,'Coriorretinitis'],[2,'Hidrocefalia'],[2,'Pirimetamina + Sulfadiazina'],
+  [1,'Ácido folínico 12 meses'],[2,'Corticoide si proteína LCR ≥1000'],
+  [3,'Riesgo ↑ en 1er trim (gravedad)'],[3,'Transmisión ↑ en 3er trim'],
+]},
+
+{cat:'ped', title:'CMV Congénito', chips:[
+  [1,'Calcificaciones PERIVENTRICULARES'],[1,'Hipoacusia neurosensorial tardía'],
+  [2,'Solo 10% sintomáticos → 90% con secuelas'],[2,'PCR orina < 3 semanas'],
+  [1,'Ganciclovir/Valganciclovir → SNC'],
+  [3,'Petequias'],[3,'Hepatoesplenomegalia'],
+]},
+
+{cat:'ped', title:'Rubéola Congénita', chips:[
+  [1,'1er trimestre → riesgo >80%'],[1,'PCA + Catarata + Sordera'],
+  [2,'Después sem 16 → riesgo mínimo'],
+  [1,'Vacuna CI en embarazo → posparto'],
+  [3,'Sin tratamiento específico'],
+]},
+
+{cat:'ped', title:'Herpes Neonatal', chips:[
+  [1,'3 formas: piel-ojo-boca / SNC / Diseminada'],[1,'Diseminada → mortalidad 30%'],
+  [2,'Aciclovir IV 60 mg/kg/día'],[2,'Mantenimiento oral 6 meses (SNC/disem.)'],
+  [1,'Cesárea si lesión genital activa'],
+]},
+
+{cat:'ped', title:'Hipoglucemia Neonatal', chips:[
+  [1,'< 45-50 mg/dL sintomático'],[1,'SG10% 2 mL/kg bolo IV'],
+  [2,'FR: hijo de diabética, PIG, prematuro, asfixia'],
+  [2,'Lactancia precoz = prevención'],
+]},
+
+{cat:'ped', title:'Lactancia Materna', chips:[
+  [1,'CI: VIH · HTLV · Galactosemia'],[1,'Exclusiva 6 meses'],
+  [2,'HepB NO es CI (vacunar RN)'],[2,'TB en tratamiento NO es CI'],
+  [1,'Calostro = IgA secretora'],
+  [3,'Covid: mantener con mascarilla'],
+]},
+
+{cat:'ped', title:'Crecimiento y Desarrollo', chips:[
+  [1,'Peso duplica 5m · triplica 1a'],[1,'Camina 12m · corre 18m'],
+  [2,'Sienta sin apoyo 6-8m'],[2,'1ª palabra 12m · frases 24m'],
+  [2,'Sostiene cabeza 3m · pinza 9m'],
+  [3,'Desviación >2 DP → investigar'],
+]},
+
+{cat:'ped', title:'Reanimación Neonatal', chips:[
+  [1,'FC < 100 → VPP O₂ 21%'],[1,'FC < 60 → Compresión 3:1 + O₂ 100%'],
+  [1,'FC < 60 post-compresión → Adrenalina IV/IO'],
+  [2,'Evaluar cada 30 segundos'],
+  [1,'Hipotermia terapéutica 33-34°C 72h (asfixia ≥36sem)'],
+]},
+
+{cat:'ped', title:'Sepsis Neonatal', chips:[
+  [1,'Precoz < 72h → GBS + E. coli'],[1,'Tardía > 72h → Staph / Candida'],
+  [2,'Ampicilina + Gentamicina (precoz)'],[2,'Clínica inespecífica siempre'],
+  [3,'FR: RPM >18h · fiebre materna · colonización GBS'],
+]},
+
+{cat:'ped', title:'Tamizaje Neonatal', chips:[
+  [1,'3-5 días de vida'],[1,'PKU · Hipotiroidismo · Falciforme · FC · HAC'],
+  [2,'Ojo rojo → leucocoria'],[2,'Auditivo → BERA'],
+  [1,'Cardíaco → oximetría pre/post-ductal'],
+]},
+
+{cat:'ped', title:'Ictericia Neonatal', chips:[
+  [1,'Antes 24h → SIEMPRE patológica'],[1,'BD > 2 mg/dL → colestasis'],
+  [2,'Atresia biliar → Kasai antes 60 días'],[2,'Fototerapia por curva de Bhutani'],
+  [1,'Kernícterus → sordera + parálisis cerebral'],
+  [3,'G6PD · incompatibilidad ABO/Rh → hemólisis'],
+]},
+
+{cat:'ped', title:'Parasitosis Intestinales', chips:[
+  [1,'Ascaris → Síndrome de Löffler'],[1,'Oxiuros → cinta adhesiva perianal mañana'],
+  [1,'Estrongiloides + inmunosupr. → Ivermectina urgente'],
+  [2,'Giardia → diarrea grasa → Metronidazol'],
+  [3,'Anquilostoma → anemia ferropénica'],
+]},
+
+{cat:'ped', title:'Pubertad Precoz', chips:[
+  [1,'< 8a niñas · < 9a niños'],[1,'Central = GnRH dependiente'],
+  [2,'LH pulsátil + hueso avanzado + RM craneal'],
+  [1,'Tto: Leuprolide IM mensual'],
+  [3,'Periférica: LH basal bajo · tumor adrenal/gonadal'],
+]},
+
+{cat:'ped', title:'Diarrea Aguda', chips:[
+  [1,'Plan A / B / C'],[1,'Zinc 10-20 mg/día 14 días'],
+  [2,'SRO 75 mmol/L'],[2,'Plan C: RL 100 mL/kg'],
+  [1,'ATB solo: Shigella · cólera · Salmonella < 3m'],
+  [3,'Rotavirus = principal causa de hospitalización'],
+]},
+
+{cat:'ped', title:'Intususcepción', chips:[
+  [1,'3 meses – 6 años'],[1,'Heces en jalea de grosella'],
+  [2,'Masa FSD "forma de salchicha"'],[2,'USG → signo del blanco/donut'],
+  [1,'Tto: enema hidrostático → cirugía si falla'],
+]},
+
+{cat:'ped', title:'Cetoacidosis Diabética', chips:[
+  [1,'Glucemia >200 + pH <7,3 + cetonuria'],[1,'Hidratación SF ANTES de insulina'],
+  [1,'Edema cerebral → Manitol 0,5-1 g/kg'],
+  [2,'Insulina 0,1 U/kg/h tras 1h hidratación'],
+  [2,'Reponer K+ antes insulina si <3,5'],[2,'Caída glucemia 50-100 mg/dL/h'],
+]},
+
+{cat:'ped', title:'Neumonía Pediátrica', chips:[
+  [1,'Taquipnea = signo más sensible'],[1,'< 2m FR>60 / 2-11m FR>50 / 1-5a FR>40'],
+  [2,'< 2m: GBS+E.coli → 2m-5a: S.pneumoniae → >5a: Mycoplasma'],
+  [1,'Amoxicilina 50 mg/kg/día ambulatorio'],
+  [2,'Internación: sat <92% · <2 meses'],
+]},
+
+{cat:'ped', title:'Bronquiolitis', chips:[
+  [1,'VSR · pico < 6 meses'],[1,'Tto = SOPORTE (sin corticoides)'],
+  [2,'Broncodilatador: probar y evaluar'],
+  [1,'Palivizumab: prematuros <32sem + cardiopatías'],
+  [3,'Hiperinsuflación en RX'],
+]},
+
+{cat:'ped', title:'Tuberculosis Pediátrica', chips:[
+  [1,'Puntaje clínico-radiológico (≥40 = tratar)'],[1,'<10 años: SIN Etambutol'],
+  [2,'PPD ≥5mm vacunados · ≥10mm no vacunados'],
+  [1,'Quimioprofilaxis: INH 10mg/kg/día 6 meses'],
+  [3,'Esquema: 2RIPE + 4RI'],
+]},
+
+{cat:'ped', title:'Calendario Vacunal', chips:[
+  [1,'BCG al nacer · HepB al nacer'],[1,'2-4-6m: Pentavalente + VIP + Neumococo + Rota'],
+  [2,'12m: Triple viral + Meningococo C + Neumococo refuerzo'],
+  [1,'15m: DTP + Polio oral + Varicela + HepA'],
+  [2,'HPV: 2 dosis 9-14a · 3 dosis si ≥15a'],
+  [2,'Influenza: anual ≥6m'],
+]},
+
+{cat:'ped', title:'Enfermedad de Kawasaki', chips:[
+  [1,'Fiebre >5 días + 4 de 5 criterios'],[1,'Aneurismas coronarios'],
+  [2,'Lengua en fresa · conjuntivitis bilateral'],
+  [2,'Exantema + extremidades + adenopatía >1,5cm'],
+  [1,'IVIG 2 g/kg dosis única'],[2,'AAS hasta día 10'],
+  [3,'Trombocitosis >1.000.000 en 2ª semana'],
+]},
+
+{cat:'ped', title:'Fiebre Reumática', chips:[
+  [1,'Carditis = única con secuela'],[1,'Jones: 2 mayores O 1M+2m'],
+  [2,'Poliartritis · Corea Sydenham · Eritema marginado · Nódulos'],
+  [2,'ASLO elevado = infección estreptocócica previa'],
+  [1,'Profilaxis: Bencilpenicilina 1.200.000 UI c/21 días'],
+  [3,'Corea: aparece 1-7 meses post-infección'],
+]},
+
+{cat:'ped', title:'Exantemas de la Infancia', chips:[
+  [1,'Koplik → Sarampión (patognomónico)'],[1,'Pastia → Escarlatina'],
+  [1,'Varicela → distintos estadios simultáneos'],
+  [2,'5ª enfermedad: Parvovirus B19 → mejillas abofeteadas'],
+  [2,'6ª enfermedad: HHV-6 → fiebre → exantema al ceder'],
+  [3,'Escarlatina: lengua en fresa + textura papel de lija'],
+]},
+
+{cat:'ped', title:'Síndrome Nefrótico', chips:[
+  [1,'Proteinuria >3,5g/día + hipoalbuminemia + edema'],[1,'Lesión mínima → 80% de casos'],
+  [1,'Prednisona 2 mg/kg/día (corticosensible 90%)'],
+  [2,'Peritonitis → S. pneumoniae (¡vacunar!)'],
+  [3,'SNRC → biopsia → GESF → Ciclosporina'],
+]},
+
+{cat:'ped', title:'Desnutrición', chips:[
+  [1,'Marasmo = sin edema'],[1,'Kwashiorkor = edema + hipoalbuminemia'],
+  [2,'10 pasos OMS'],[2,'F-75 → F-100 → ATPU'],
+  [3,'Kwashiorkor: cabello despigmentado · dermatosis'],
+]},
+
+{cat:'ped', title:'Anemia Ferropénica', chips:[
+  [1,'Ferritina ↓ = mejor indicador'],[1,'Pica = signo clínico típico'],
+  [2,'Microcítica · hipocrómica · RDW ↑'],
+  [1,'Sulfato ferroso 3-5 mg/kg/día por 3-6 meses'],
+  [2,'Profilaxis: Fe desde 6m (4m prematuros)'],
+]},
+
+{cat:'ped', title:'Neoplasias en la Infancia', chips:[
+  [1,'LLA: pico 2-5a · más frecuente'],[1,'Wilms: NO biopsiar antes de cirugía'],
+  [1,'Retinoblastoma → leucocoria'],
+  [2,'Neuroblastoma: suprarrenal · catecolaminas urinarias ↑'],
+  [3,'Neuroblastoma <1a → mejor pronóstico'],
+]},
+
+// ══ GINECOLOGÍA Y OBSTETRICIA ══
+{cat:'go', title:'Control Prenatal', chips:[
+  [1,'Ácido fólico preconcepcional (tubo neural)'],[1,'Regla de Naegele'],
+  [2,'1ª consulta: VDRL + VIH + HBsAg + Rh'],[2,'Mínimo 6 consultas'],
+  [1,'Calcio 1,5-2g/día → ↓ riesgo preeclampsia'],
+]},
+
+{cat:'go', title:'Preeclampsia y HELLP', chips:[
+  [1,'PA ≥140/90 tras 20sem + proteinuria'],[1,'HELLP: hemólisis + TGO↑ + plaq <100k'],
+  [1,'MgSO4 Zuspan → antídoto: Gluconato de Calcio'],
+  [2,'PE grave: PA ≥160/110 O disfunción orgánica'],
+  [1,'Eclampsia → parto independiente de IG'],
+  [3,'Antihipertensivo: Nifedipina / Hidralazina'],
+]},
+
+{cat:'go', title:'Diabetes Gestacional', chips:[
+  [1,'TOTG 75g entre 24-28 semanas'],[1,'1 valor alterado = diagnóstico'],
+  [2,'Ayuno ≥92 · 1h ≥180 · 2h ≥153'],
+  [1,'Macrosomía → cesárea electiva'],
+  [2,'DM pregestacional → malformaciones en 1er trim'],
+]},
+
+{cat:'go', title:'Síndromes Hemorrágicos', chips:[
+  [1,'Placenta previa → sangrado INDOLORO'],[1,'DPP → dolor + útero en leño'],
+  [1,'Mola → hCG muy alto + tormenta de nieve en USG'],
+  [2,'Rotura uterina → dolor → alivio súbito + shock'],
+  [2,'Mola → seguimiento hCG mensual post-evacuación'],
+]},
+
+{cat:'go', title:'IST / ETS', chips:[
+  [1,'Gonorrea → Ceftriaxona 500 mg IM DU'],[1,'Clamidia → Azitromicina 1g DU'],
+  [1,'Sífilis → Penicilina G Benzatínica'],[2,'Herpes → Aciclovir 400mg 3×/d'],
+  [2,'HPV tipos 16+18 → cáncer · 6+11 → condiloma'],
+]},
+
+{cat:'go', title:'Cáncer de Cuello Uterino', chips:[
+  [1,'HPV 16 + 18'],[1,'Papanicolau 25-64a → anual×2 → trianual'],
+  [2,'NIC I: seguimiento · NIC II/III: LEEP'],
+  [1,'IIB+ → QT + RT (no cirugía)'],
+  [3,'Colposcopía: HSIL · células glandulares atípicas'],
+]},
+
+{cat:'go', title:'Cáncer de Mama', chips:[
+  [1,'BIRADS 4/5 → biopsia'],[1,'BRCA1/2 → riesgo 60-80%'],
+  [2,'ER+ → Tamoxifeno (pre) · Inhibidor aromatasa (post)'],
+  [1,'HER2+ → Trastuzumab'],[2,'Triple negativo → solo QT'],
+]},
+
+{cat:'go', title:'Anticoncepción', chips:[
+  [1,'Emergencia: Levonorgestrel 1,5mg ≤72h'],[1,'DIU cobre: emergencia hasta 5 días'],
+  [1,'ACO CI: TVP · migraña c/ aura · >35a fumadora · HAS'],
+  [2,'Solo preservativo protege de IST'],
+  [3,'DIU-LNG · implante = más eficaces reversibles'],
+]},
+
+{cat:'go', title:'SOP', chips:[
+  [1,'Rotterdam: 2 de 3 criterios'],[2,'Oligo/anovulación · Hiperandrogenismo · USG poliquístico'],
+  [1,'Metformina → resistencia a la insulina'],
+  [2,'Clomifeno → inducción de ovulación'],
+  [3,'ACO + Espironolactona → hirsutismo'],
+]},
+
+{cat:'go', title:'Depresión Posparto', chips:[
+  [1,'Blues: 1ª semana → autolimitado'],[1,'DPP: 4-6 semanas → tratamiento necesario'],
+  [1,'Psicosis puerperal → emergencia psiquiátrica'],
+  [2,'Escala de Edimburgo ≥13 = sospecha'],
+  [1,'Sertralina → segura en lactancia'],
+]},
+
+// ══ CIRUGÍA ══
+{cat:'cir', title:'ATLS — Politrauma', chips:[
+  [1,'A·B·C·D·E en orden'],[1,'Clase III/IV → sangre O negativo'],
+  [2,'Hipotensión permisiva: PAM 50-65 (trauma penetrante sin TCE)'],
+  [2,'Hora de oro'],
+]},
+
+{cat:'cir', title:'Trauma Torácico', chips:[
+  [1,'Neumotórax a tensión → descompresión 2°EIC INMEDIATA (no esperar RX)'],
+  [1,'Tríada de Beck → taponamiento → pericardiocentesis'],
+  [2,'Hemotórax >1500 mL → cirugía'],[2,'Neumotórax abierto → apósito 3 lados'],
+  [1,'Tórax inestable → VM con presión positiva'],
+]},
+
+{cat:'cir', title:'TCE', chips:[
+  [1,'Leve 14-15 · Moderado 9-13 · Grave ≤8 (GCS)'],
+  [1,'Epidural → intervalo lúcido → lenticular biconvexo'],
+  [1,'HTIC: Manitol + cabecera 30° + PCO2 35-40'],
+  [2,'TC: indicada si GCS <15 · vómitos · amnesia'],
+  [3,'Subdural agudo → crescente · anciano · alta mortalidad'],
+]},
+
+{cat:'cir', title:'Abdomen Agudo', chips:[
+  [1,'Blumberg → irritación peritoneal'],[1,'Murphy → colecistitis'],
+  [1,'Alvarado ≥7 → apendicectomía'],
+  [2,'Obstrucción → cese de tránsito + distensión + niveles hidroaéreos'],
+  [3,'McBurney · Rovsing → apendicitis'],
+]},
+
+{cat:'cir', title:'Hemorragia Digestiva Alta', chips:[
+  [1,'Forrest Ia → resangrado 90%'],[1,'Varices → terlipresina ANTES de endoscopía'],
+  [2,'Endoscopía hasta 24h'],[2,'Transfusión si Hb <7 g/dL'],
+  [3,'IBP bolo + infusión continua (úlcera alto riesgo)'],
+]},
+
+{cat:'cir', title:'Quemaduras', chips:[
+  [1,'Parkland: 4 mL × kg × %SCQ en 24h (Ringer Lactato)'],
+  [2,'Mitad en 8h · resto en 16h'],
+  [1,'Gran quemado: >20% adulto · >10% niño'],
+  [2,'2° profundo → anestésica · blanquecina'],
+  [1,'Lesión inhalatoria → IOT precoz'],
+]},
+
+{cat:'cir', title:'TVP y TEP', chips:[
+  [1,'Tríada de Virchow'],[1,'Dímero-D: descarta (no confirma)'],
+  [2,'TEP masivo → shock → tPA 100mg en 2h'],
+  [1,'S1Q3T3 → específico, poco sensible'],
+  [3,'HBPM → NOAC por 3-6 meses'],
+]},
+
+{cat:'cir', title:'Hernias', chips:[
+  [1,'Indirecta → anillo inguinal profundo (niños)'],[1,'Directa → triángulo de Hesselbach (adultos)'],
+  [1,'Femoral → alto riesgo de estrangulación'],
+  [2,'Estrangulación = isquemia = urgencia'],
+  [3,'Lichtenstein → reparación con malla'],
+]},
+
+{cat:'cir', title:'Cáncer Colorrectal', chips:[
+  [1,'CEA → seguimiento (no diagnóstico)'],[1,'Lynch: MMR · recto+endometrio'],
+  [2,'FAP: gen APC · colectomía profiláctica'],
+  [1,'Recto → QT+RT neoadyuvante → cirugía'],
+  [3,'Tamizaje: colonoscopía 50a o SOF anual'],
+]},
+
+{cat:'cir', title:'Hipertensión Portal', chips:[
+  [1,'Ascitis → espironolactona 100mg 1ª línea'],[1,'Paracentesis >5L → albúmina 8g/L extraído'],
+  [2,'Encefalopatía → Lactulosa + Rifaximina'],
+  [1,'TIPS → ascitis refractaria · HVDA recidivante'],
+]},
+
+{cat:'cir', title:'ERGE y Barrett', chips:[
+  [1,'Barrett → metaplasia intestinal → riesgo Ca ↑30x'],[1,'pH-metría 24h → patrón oro funcional'],
+  [2,'IBP + elevar cabecera + no acostarse posprandial'],
+  [1,'Funduplicatura de Nissen → fallo de tratamiento'],
+]},
+
+// ══ MEDICINA INTERNA ══
+{cat:'cm', title:'Sepsis y Shock Séptico', chips:[
+  [1,'qSOFA: FR>22 + GCS<15 + PAS<100 → ≥2 puntos'],[1,'Shock: sepsis + vasopresor + lactato >2'],
+  [1,'ATB en <1 hora'],[2,'30 mL/kg cristaloide si hipotensión'],
+  [1,'Noradrenalina = 1ª elección'],[2,'Hidrocortisona si refractario'],
+]},
+
+{cat:'cm', title:'VIH / SIDA', chips:[
+  [1,'CD4 <200 → profilaxis PCP (SMX-TMP)'],[1,'TARV: 2 ITRN + Dolutegravir'],
+  [1,'TARV indicada a TODOS'],[2,'Gestante: TARV + AZT IV parto + AZT RN 42d'],
+  [2,'Cesárea si CV >1000 copias/mL'],
+  [3,'CD4 <100 + toxoplasma · <50 + MAC'],
+]},
+
+{cat:'cm', title:'Tuberculosis', chips:[
+  [1,'Tos >3 semanas → investigar'],[1,'Aislamiento: 2 semanas de tto eficaz'],
+  [2,'Xpert MTB/RIF → rápido + resistencia a rifampicina'],
+  [1,'2RIPE + 4RI'],[2,'Meningitis TB → Dexametasona + 12 meses'],
+  [3,'TBMDR → Bedaquilina + Linezolida'],
+]},
+
+{cat:'cm', title:'Lepra', chips:[
+  [1,'PB ≤5 lesiones · MB >5 lesiones'],[1,'PQT-PB: Rifampicina + Dapsona 6 meses'],
+  [1,'PQT-MB: Rifampicina + Clofazimina + Dapsona 12 meses'],
+  [2,'Reacción T1 → Prednisona'],[1,'Reacción T2 (ENH) → Talidomida (CI mujeres fértiles)'],
+  [3,'Incubación 2-5 años · infecta nervios periféricos'],
+]},
+
+{cat:'cm', title:'Dengue', chips:[
+  [1,'NUNCA AAS ni antiinflamatorios'],[1,'Signos de alarma → internar'],
+  [2,'Dolor abdominal intenso · vómitos · hipotensión · plaq <100k + Ht↑'],
+  [2,'NS1: días 1-5 · IgM: desde día 5'],
+  [1,'Paracetamol + hidratación oral agresiva'],
+]},
+
+{cat:'cm', title:'Hepatitis Virales', chips:[
+  [1,'HBsAg+ → infección activa'],[1,'HepC: DAA → RVS >95% (cura)'],
+  [2,'HepE: mortalidad 20% en gestantes'],
+  [1,'HepD solo en HBsAg+'],[2,'HepB crónica → Tenofovir o Entecavir'],
+  [3,'Anti-HBs+ → inmunidad'],
+]},
+
+{cat:'cm', title:'Artritis Reumatoide', chips:[
+  [1,'Rigidez matutina >1h'],[1,'Anti-CCP → más específico (96%)'],
+  [1,'MTX = 1ª línea DMARD'],[2,'Ácido fólico junto con MTX'],
+  [2,'Anti-TNF si falla MTX'],
+  [3,'Desviación cubital · cuello de cisne · boutonnière'],
+]},
+
+{cat:'cm', title:'Lupus (LES)', chips:[
+  [1,'FAN obligatorio ≥1:80'],[1,'HCQ para TODOS los pacientes'],
+  [2,'Anti-dsDNA → correlaciona con actividad de nefritis'],
+  [2,'Anti-SM → alta especificidad'],
+  [1,'Nefritis → MMF o Ciclofosfamida pulso'],
+  [3,'Criterios 2019: FAN + ≥10 puntos'],
+]},
+
+{cat:'cm', title:'Asma Bronquial', chips:[
+  [1,'Reversibilidad >12% y 200 mL post-broncodilatador'],[1,'ICS = base del mantenimiento'],
+  [2,'Escalón GINA: SABA → ICS → ICS+LABA → biológico'],
+  [1,'Crisis grave → MgSO4 IV 2g en 20 min'],
+  [3,'Omalizumab (anti-IgE) → asma alérgica grave'],
+]},
+
+{cat:'cm', title:'EPOC', chips:[
+  [1,'VEF1/CVF <0,70 post-broncodilatador'],[1,'LAMA = 1ª línea'],
+  [1,'O₂ domiciliario: PaO2 <55 mmHg · mínimo 15h/día'],
+  [2,'Exacerbación: SABA + Prednisona + ATB (si purulencia)'],
+  [3,'Déficit alfa-1 antitripsina: <45a · no fumador · enfisema basal'],
+]},
+
+{cat:'cm', title:'COVID-19', chips:[
+  [1,'Hipoxia silenciosa → sat <90% sin disnea'],[1,'Dexametasona: solo si dependiente de O₂'],
+  [2,'Pronación: FiO2 >60% o PaFi <150'],
+  [2,'Tocilizumab: hospitalizado + PCR↑ + dependiente O₂'],
+  [3,'Receptor ECA2'],
+]},
+
+{cat:'cm', title:'Hipertensión Arterial', chips:[
+  [1,'PA ≥140/90 en 2 mediciones'],[1,'IECA+BCC+Tiazídico = 1ª línea combinada'],
+  [2,'HAS+DM/ERC → IECA o BRA (nefroprotección)'],
+  [1,'Emergencia = LOA aguda → Nitroprusiato IV'],
+  [1,'IECA/BRA: CI en embarazo'],
+]},
+
+{cat:'cm', title:'Síndromes Coronarios Agudos', chips:[
+  [1,'IAMCSST → reperfusión <12h'],[1,'ICP primaria <90 min del ingreso'],
+  [2,'Trombolisis: ICP no disponible + dolor <12h'],
+  [1,'AAS 300 mg masticado + Heparina'],[2,'O₂ solo si sat <90%'],
+  [2,'Post-IAM: AAS+Clopidogrel 12m + BB + IECA + Estatina'],
+]},
+
+{cat:'cm', title:'Insuficiencia Cardíaca', chips:[
+  [1,'BNP elevado → confirma IC'],[1,'FEr <40%: IECA + BB + Espiro + Furosemida'],
+  [1,'SGLT-2 → beneficio independiente de DM'],
+  [2,'ARNI (sacubitril/valsartán) → sustituir IECA'],
+  [2,'Descompensada → furosemida IV + CPAP/BiPAP en EAP'],
+]},
+
+{cat:'cm', title:'PCR — Adulto', chips:[
+  [1,'FV/TVSP → desfibrilar 200J → RCP 2min'],[1,'AESP/Asistolia → RCP + Adrenalina inmediata'],
+  [2,'FV/TVSP: adrenalina desde 2° ciclo'],
+  [1,'Profundidad 5-6 cm · FR 100-120/min'],
+  [2,'Amiodarona 300mg: FV refractaria tras 3er choque'],
+  [1,'5H + 5T'],
+]},
+
+{cat:'cm', title:'Diabetes Mellitus', chips:[
+  [1,'HbA1c <7%'],[1,'SGLT-2 = 1ª línea en DM2 + DCV/IC/ERC'],
+  [2,'GLP-1 → pérdida de peso + protección CV'],
+  [1,'Hipoglucemia inconsciente → Glucagón IM'],
+  [2,'Metformina: 1ª línea sin comorbilidad cardiovascular/renal'],
+]},
+
+{cat:'cm', title:'ACV', chips:[
+  [1,'tPA IV <4,5h del inicio'],[1,'PA <185/110 antes de trombolítico'],
+  [1,'Trombectomía mecánica: vaso grande + <24h'],
+  [2,'FA + ACV → NOAC (iniciar 4-14 días post-ACV)'],
+  [2,'PA en ACV: tratar solo >220/120 sin tPA'],
+]},
+
+{cat:'cm', title:'Epilepsia', chips:[
+  [1,'Status epiléptico = crisis >5 min → emergencia'],[1,'1ª línea: Diazepam IV o Midazolam IM'],
+  [2,'2ª línea: Fenitoína / Valproato / Levetiracetam IV'],
+  [2,'VPA → generalizada · CBZ → parcial'],
+  [3,'3ª línea: Propofol + IOT'],
+]},
+
+{cat:'cm', title:'Lesión Renal Aguda', chips:[
+  [1,'FENa <1% → prerrenal'],[1,'FENa >1% → NTA'],
+  [1,'AEIOU → diálisis urgente'],
+  [2,'Hidronefrosis en USG → posrenal'],
+  [3,'Nefrotóxicos: AINEs · aminoglucósidos · contraste · vancomicina'],
+]},
+
+{cat:'cm', title:'Leptospirosis', chips:[
+  [1,'Síndrome de Weil: ictericia + IRA + hemorragia'],[1,'MAT = patrón oro diagnóstico'],
+  [2,'Leve → Doxiciclina 100mg 7d'],[1,'Grave → Penicilina G cristalina IV'],
+  [3,'ELISA IgM desde el día 5-7'],
+]},
+
+{cat:'cm', title:'Enfermedad de Chagas', chips:[
+  [1,'Signo de Romaña → edema bipalpebral unilateral indoloro'],
+  [1,'Cardiopatía = principal causa de muerte'],
+  [2,'BRD + HBAE → patrón ECG crónico'],
+  [1,'Benznidazol → más eficaz en fase aguda'],
+  [3,'Megaesófago · megacolon → fase crónica'],
+]},
+
+{cat:'cm', title:'Malaria', chips:[
+  [1,'Gota gruesa = patrón oro'],[1,'Tríada: escalofrío → fiebre → sudoración'],
+  [1,'Vivax → Cloroquina + Primaquina (¡excluir G6PD antes!)'],
+  [2,'Falciparum → Artemeter + Lumefantrina'],
+  [1,'Grave → Artesunato IV'],
+]},
+
+{cat:'cm', title:'Parkinson', chips:[
+  [1,'Temblor de REPOSO "pill-rolling"'],[1,'Rigidez en rueda dentada'],
+  [2,'Bradicinesia + inestabilidad postural'],
+  [1,'Levodopa = más eficaz'],[2,'Joven → Pramipexol (evitar discinesias)'],
+  [3,'DBS núcleo subtalámico → refractarios'],
+]},
+
+{cat:'cm', title:'Gota', chips:[
+  [1,'Cristales en aguja · birrefringencia negativa'],[1,'Podagra → 1ª metatarsofalángica'],
+  [1,'NO iniciar Alopurinol en la crisis'],[1,'Colchicina: iniciar en 36h'],
+  [2,'Meta: uricemia <6 mg/dL (o <5 con tofos)'],
+]},
+
+{cat:'cm', title:'Osteoporosis', chips:[
+  [1,'T-score ≤-2,5 → osteoporosis'],[1,'Alendronato: ayuno + 200mL agua + bipedestación 30 min'],
+  [2,'Fractura de cadera = mayor mortalidad'],
+  [2,'Denosumab: riesgo de rebote al suspender'],
+  [3,'FRAX → riesgo de fractura a 10 años'],
+]},
+
+// ══ SALUD PÚBLICA / SUS ══
+{cat:'sus', title:'Principios del SUS', chips:[
+  [1,'Doctrinarios: Universalidad + Equidad + Integralidad'],[1,'Organizativos: Descentralización (directriz principal)'],
+  [2,'Ley 8.080 → organización · Ley 8.142 → control social'],
+  [1,'Consejos: permanentes · Conferencias: cada 4 años'],
+]},
+
+{cat:'sus', title:'Atención Básica / ESF', chips:[
+  [1,'Puerta de entrada preferencial del SUS'],[1,'Starfield: Acceso + Longitudinalidad + Integralidad + Coordinación'],
+  [2,'Equipo: médico + enfermero + tec. enfermería + 4-12 ACS'],
+  [1,'ACS: 200-400 familias · hasta 750 personas'],
+]},
+
+{cat:'sus', title:'Bioestadística', chips:[
+  [1,'SnNout → Sen alta + Negativo = Descarta'],[1,'SpPin → Esp alta + Positivo = Confirma'],
+  [2,'OR → caso-control · RR → cohorte'],
+  [2,'VPP/VPN dependen de prevalencia · Sen/Esp NO'],
+  [1,'NNT = 1 / (riesgo control − riesgo tto)'],
+]},
+
+{cat:'sus', title:'Ética Médica', chips:[
+  [1,'Beauchamp & Childress: Autonomía · Beneficencia · No-maleficencia · Justicia'],
+  [1,'Secreto: excepto notificación obligatoria'],
+  [1,'Paciente capaz puede rechazar tto → respetar'],
+  [2,'Menor: padres autorizan · pero escuchar ≥12-14a'],
+]},
+
+{cat:'sus', title:'Tamizaje en Salud', chips:[
+  [1,'Ca cuello: Pap 25-64a → anual×2 → trianual'],[1,'Ca mama: mamografía 50-69a bianual'],
+  [1,'Ca colorrectal: colonoscopía 50a o SOF anual'],
+  [2,'HAS: medir desde 18a, anual'],[2,'DM: tamizar obesos, HAS, historia familiar'],
+]},
+
+{cat:'sus', title:'Salud Ocupacional', chips:[
+  [1,'CAT = obligatoria (1er día hábil)'],[1,'NTEP → presume nexo causal (invierte carga probatoria)'],
+  [2,'PCMSO + PPRA → obligatorios para empresas'],
+  [1,'CEREST → vigilancia y referencia'],
+]},
+
+{cat:'sus', title:'Indicadores de Salud', chips:[
+  [1,'TM infantil = muertes <1a / 1000 NV'],[1,'DALY = YLL + YLD'],
+  [2,'TMM = muertes obstétricas / 100.000 NV'],
+  [1,'Transición epidemiológica → ↓ infecciosas · ↑ crónicas'],
+  [3,'Componentes: neonatal precoz <7d · tardío 7-27d · posneonatal'],
+]},
+
+{cat:'sus', title:'Declaración de Defunción', chips:[
+  [1,'Causa básica = inicio de la cadena de eventos'],[1,'Muerte violenta → IML obligatorio'],
+  [2,'Sin médico tratante → SVO o médico de guardia'],
+  [3,'Codificación por CID-10'],
+]},
+
+];
+
+// ─────────────────────────────────────────────────────────────
+// DETECTAR ABREVIATURAS EN UNA TARJETA
+// ─────────────────────────────────────────────────────────────
+function findAbbrevs(card) {
+  const text = card.chips.map(([,t]) => t).join(' ');
+  const found = [];
+  for (const [abbr, def] of Object.entries(ABBREVS)) {
+    const pattern = new RegExp('(?<![A-Za-z0-9])' + abbr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '(?![A-Za-z0-9])');
+    if (pattern.test(text)) found.push([abbr, def]);
+  }
+  return found.sort((a,b) => a[0].localeCompare(b[0]));
+}
+
+// ─────────────────────────────────────────────────────────────
+// ESTADO
+// ─────────────────────────────────────────────────────────────
+let deck=[], hist=[], knowN=0, nopeN=0, curFilter='all';
+
+function buildDeck(filter, nopeOnly=false){
+  let src = nopeOnly ? hist.filter(h=>h.r==='nope').map(h=>h.c) : ALL;
+  deck = (filter==='all' ? src : src.filter(c=>c.cat===filter))
+         .map(c=>({...c})).sort(()=>Math.random()-.5);
+  hist=[]; knowN=0; nopeN=0;
+}
+
+// ─────────────────────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────────────────────
+const CAT_LABEL={ped:'Pediatría',go:'G &amp; O',cir:'Cirugía',cm:'Med. Interna',sus:'Salud Púb.'};
+
+function renderStack(){
+  const st=document.getElementById('stack');
+  st.innerHTML='';
+  const total=deck.length+hist.length;
+  document.getElementById('pf').style.width=(total?(hist.length/total*100):0)+'%';
+  document.getElementById('ck').textContent=knowN;
+  document.getElementById('cn').textContent=nopeN;
+  document.getElementById('cr').textContent=deck.length+' restantes';
+  if(!deck.length){showDone();return;}
+
+  for(let i=Math.min(2,deck.length-1);i>=0;i--){
+    const c=deck[i];
+    const div=document.createElement('div');
+    div.className=`card cat-${c.cat}`+(i===1?' bg1':i===2?' bg2':'');
+    div.style.zIndex=5-i;
+
+    // Chips
+    const chipsHtml = c.chips.map(([t,k])=>`<span class="chip" data-tier="${t}">${k}</span>`).join('');
+
+    // Glosario solo en la card frontal (i===0)
+    let abbrHtml = '';
+    if(i===0){
+      const abbrs = findAbbrevs(c);
+      if(abbrs.length){
+        const rows = abbrs.map(([abbr,def])=>`
+          <div class="abbr-row">
+            <span class="abbr-key">${abbr}</span>
+            <span class="abbr-val">${def}</span>
+          </div>`).join('');
+        abbrHtml = `
+          <div class="abbr-box">
+            <button class="abbr-header" onclick="toggleAbbr(this)">
+              📖 Abreviaturas del tema
+              <span class="abbr-chevron">▾</span>
+            </button>
+            <div class="abbr-list">${rows}</div>
+          </div>`;
+      }
+    }
+
+    div.innerHTML=`
+      <span class="badge">${CAT_LABEL[c.cat]||c.cat}</span>
+      <div class="card-title">${c.title}</div>
+      <div class="chips">${chipsHtml}</div>
+      ${abbrHtml}`;
+
+    st.appendChild(div);
+    if(i===0) setupDrag(div);
+  }
+}
+
+function toggleAbbr(btn){
+  btn.classList.toggle('open');
+  btn.nextElementSibling.classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────────────────────
+// DRAG
+// ─────────────────────────────────────────────────────────────
+function setupDrag(el){
+  let sx=0,sy=0,cx=0,cy=0,on=false;
+  const s=e=>{const p=e.touches?e.touches[0]:e;sx=p.clientX;sy=p.clientY;cx=cy=0;on=true;el.style.transition='none';};
+  const m=e=>{
+    if(!on)return;
+    const p=e.touches?e.touches[0]:e;cx=p.clientX-sx;cy=p.clientY-sy;
+    el.style.transform=`translate(${cx}px,${cy}px) rotate(${cx*.07}deg)`;
+    const r=Math.min(Math.abs(cx)/90,1);
+    document.getElementById('slk').style.opacity=cx>15?r:0;
+    document.getElementById('sln').style.opacity=cx<-15?r:0;
+    if(e.cancelable)e.preventDefault();
+  };
+  const u=()=>{
+    if(!on)return;on=false;
+    document.getElementById('slk').style.opacity=0;
+    document.getElementById('sln').style.opacity=0;
+    if(cx>75)fly(el,'know');
+    else if(cx<-75)fly(el,'nope');
+    else{el.style.transition='transform .4s cubic-bezier(.175,.885,.32,1.275)';el.style.transform='';}
+  };
+  el.addEventListener('mousedown',s);el.addEventListener('touchstart',s,{passive:false});
+  window.addEventListener('mousemove',m);window.addEventListener('touchmove',m,{passive:false});
+  window.addEventListener('mouseup',u);window.addEventListener('touchend',u);
+}
+
+function fly(el,r){
+  const d=r==='know'?1:-1;
+  el.style.transition='transform .3s ease,opacity .3s ease';
+  el.style.transform=`translate(${d*130}%,-8%) rotate(${d*18}deg)`;
+  el.style.opacity='0';
+  setTimeout(()=>commit(r),280);
+}
+
+function commit(r){
+  const c=deck.shift(); hist.push({c,r});
+  r==='know'?knowN++:nopeN++;
+  renderStack();
+}
+
+// ─────────────────────────────────────────────────────────────
+// CONTROLES
+// ─────────────────────────────────────────────────────────────
+function swipe(r){if(!deck.length)return;const t=document.querySelector('.card:not(.bg1):not(.bg2)');if(t)fly(t,r);}
+function undo(){
+  if(!hist.length)return;
+  const last=hist.pop();
+  last.r==='know'?knowN--:nopeN--;
+  deck.unshift(last.c);
+  renderStack();
+}
+
+function setFilter(f){
+  curFilter=f;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  document.querySelector('.p-'+f).classList.add('on');
+  document.getElementById('done').style.display='none';
+  document.getElementById('arena').style.display='';
+  document.getElementById('btns').style.display='';
+  document.getElementById('kb').style.display='';
+  buildDeck(f,false);renderStack();
+}
+
+function showDone(){
+  document.getElementById('arena').style.display='none';
+  document.getElementById('btns').style.display='none';
+  document.getElementById('kb').style.display='none';
+  const d=document.getElementById('done');d.style.display='flex';
+  document.getElementById('dk').textContent=knowN;
+  document.getElementById('dn').textContent=nopeN;
+  const pct=Math.round(knowN/(knowN+nopeN)*100)||0;
+  document.getElementById('demoij').textContent=pct===100?'🏆':pct>=75?'🎉':'💪';
+  document.getElementById('dtitle').textContent=pct===100?'¡Perfecto!':pct>=75?`${pct}% dominado!`:`${pct}% — ¡sigue!`;
+  document.getElementById('dmsg').textContent=`${knowN} dominados · ${nopeN} para repasar`;
+}
+
+function restart(nopeOnly){
+  document.getElementById('done').style.display='none';
+  document.getElementById('arena').style.display='';
+  document.getElementById('btns').style.display='';
+  document.getElementById('kb').style.display='';
+  buildDeck(curFilter,nopeOnly);renderStack();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')swipe('know');
+  if(e.key==='ArrowLeft') swipe('nope');
+  if(e.key==='z'||e.key==='Z')undo();
+});
+
+buildDeck('all'); renderStack();
+</script>
+</body>
+</html>
